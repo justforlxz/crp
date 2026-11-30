@@ -164,17 +164,15 @@ jobs:
 
   # 验收用例集（MKACG-985）：功能 + 边界 + 权限三组，一条命令跑完。
   #
-  # **非阻断**（`continue-on-error: true`）。用例集描述的是 PR #53 的界面规范 v2，界面重做
-  # （MKACG-983 / MKACG-984）与本单并行：页面还没对齐时，涉及页面结构的用例本来就该是红的。
-  # 等页面转绿之后，由后续单去掉这一行改成阻断 —— 现在设成阻断只会让每个 PR 都红，然后被无视。
+  # **阻断**：界面 v2 已全量落地（PR #60 合并），用例集的 31 条通过、0 条失败，
+  # 剩下的 23 条是需要浏览器与已部署实例的界面用例，在报告里是 skipped 而不是 passed。
+  # 这一步失败就说明功能或边界被改坏了，直接阻断合并。
   #
-  # 这里不起服务、也不给 BASE_URL：界面组不在这条命令里（它要浏览器与已部署实例，
-  # 见 `pnpm test:acceptance:ui`）。缺环境的用例在报告里是 skipped，不是 passed。
+  # 这里不起服务、也不给 BASE_URL：界面组不在这条命令里（见 `pnpm test:acceptance:ui`）。
   acceptance:
     name: 验收用例（pnpm test:acceptance）
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    continue-on-error: true
 
     services:
       postgres:
