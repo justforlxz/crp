@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CreateFirstWorkspace } from "@/components/create-first-workspace";
 import { PageShell } from "@/components/page-shell";
 import { listBaselineChoices, listManagers } from "@/lib/projects";
 import { resolveWorkspaceScope } from "../../workspaceScope";
@@ -26,7 +27,7 @@ export default async function NewProjectPage({ searchParams }: NewProjectPagePro
   if (scope.active === null) {
     return (
       <PageShell title="新建项目">
-        <p>这个账号还不属于任何工作区，先请平台管理员把账号加入工作区。</p>
+        <CreateFirstWorkspace />
       </PageShell>
     );
   }

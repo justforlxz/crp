@@ -18,6 +18,7 @@
 
 import Link from "next/link";
 
+import { CreateFirstWorkspace } from "@/components/create-first-workspace";
 import { PageShell } from "@/components/page-shell";
 import { Toast } from "@/components/toast";
 import { listManagers } from "@/lib/projects";
@@ -39,7 +40,7 @@ export default async function ManagersPage({ searchParams }: ManagersPageProps) 
   if (scope.active === null) {
     return (
       <PageShell title="项目经理">
-        <p>这个账号还不属于任何工作区，先请平台管理员把账号加入工作区。</p>
+        <CreateFirstWorkspace />
       </PageShell>
     );
   }

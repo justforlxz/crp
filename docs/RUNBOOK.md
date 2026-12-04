@@ -160,14 +160,24 @@ UPDATE app_user SET is_platform_admin = true WHERE email = 'you@uniontech.com';
 刷新 `/dashboard`：平台管理员能看到全部工作区。（本地种子库上会列出「备用工作区 / 我的工作区 / 测试工作区」，
 那是演示数据，见 3.7；部署实例上应该只有你自己建的那一个。）
 
-3. 建第一个工作区（当前版本没有创建接口，只能手工做）：
+3. 建第一个工作区：用刚注册的账号打开 `/projects`（`/managers`、`/projects/new` 表现一致），
+   空态就是「创建第一个工作区」表单，填一个名称提交即可。也可以直接调接口：
+
+```bash
+curl -fsS -X POST -H "Content-Type: application/json" \
+  -d '{"name":"我的工作区"}' -b cookies.txt http://127.0.0.1:3000/api/workspaces
+```
+
+   名称可以写中文；工作区标识（slug）不传时自动生成 ASCII —— 纯中文名会生成 `ws-` 加时间戳。
+   slug 冲突返回 409，未登录返回 401。建完后当前会话自动切到新工作区，创建人是工作区内的
+   项目经理，接口不写入任何演示数据。
+
+   要绕开接口手工插库时，`slug` 必须是小写字母、数字与连字符（中文名不能当 slug）：
 
 ```sql
 INSERT INTO workspace (id, slug, name, created_at, updated_at)
 VALUES (gen_random_uuid(), 'desktop-core', '我的工作区', now(), now());
 ```
-
-> 当前版本没有「创建工作区」的接口或页面，第一次初始化只能手工做。**这是一处已知的部署缺口**，见第十一节。
 
 4. 用管理员账号登录，进入「工作台 → 邀请成员」把同事拉进工作区；工作区角色在成员接口里分配。
 5. 手动触发一次基线同步，让 CRP 的交付分支进入平台：
@@ -904,7 +914,6 @@ select name, arches, synced_at from baseline where name = 'eagle-1071';
 - CRP 没有删除 Topic 的接口，清理只能「放弃」。
 - 平台不推进 CRP 的转测 / 转发布工作流，只读 `WorkProgress`。
 - 种子数据里的 `crp_topic_id`（`8901`、`8844` 等）在真实 CRP 上**确实存在**。在没有独立演练库的环境里跑定时任务，会真的读到别人的主题。演练请用一次性库。
-- 生产环境的第一个工作区目前只能手工建（`/api/workspaces` 只有 GET，没有创建接口），见 3.6。
 
 ### 本地构建报「枚举值不存在 / 字段不存在」，但 main 上有这段代码
 
