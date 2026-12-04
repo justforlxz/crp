@@ -149,6 +149,38 @@ export async function addMembership(input: {
 /** 工作区对外形态。 */
 export type WorkspaceRecord = { id: string; slug: string; name: string };
 
+/**
+ * 建工作区、把创建人加成工作区内的项目经理、把会话的当前工作区指向它 —— 三件事一个事务。
+ *
+ * 三件事必须同生同死：只建成工作区而没有成员关系，创建人刷新后照样看不到它；有成员关系但会话
+ * 没切过去，页面会停在「不属于任何工作区」的死路上。slug 重复由 `workspace.slug` 的唯一索引
+ * 抛 P2002，调用方翻成 409。
+ */
+export async function createWorkspaceWithOwner(input: {
+  slug: string;
+  name: string;
+  ownerId: string;
+  sessionId: string;
+}): Promise<WorkspaceRecord> {
+  return prisma.$transaction(async (tx) => {
+    const workspace = await tx.workspace.create({
+      data: {
+        slug: input.slug,
+        name: input.name,
+        memberships: { create: { userId: input.ownerId, role: "project_manager" } },
+      },
+      select: { id: true, slug: true, name: true },
+    });
+
+    await tx.session.update({
+      where: { id: input.sessionId },
+      data: { activeWorkspaceId: workspace.id },
+    });
+
+    return workspace;
+  });
+}
+
 /** 列出账号能看到的工作区与各自角色。平台管理员看到全部，角色一律 platform_admin。 */
 export async function listWorkspacesForAccount(
   userId: string,

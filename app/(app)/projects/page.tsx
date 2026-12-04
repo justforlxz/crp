@@ -14,6 +14,7 @@
  * 与提测记录列表同一份数据、同一套状态口径，tab 上的计数不会和点进去看到的行对不上。
  */
 
+import { CreateFirstWorkspace } from "@/components/create-first-workspace";
 import { PageShell } from "@/components/page-shell";
 import { listPackages } from "@/lib/packages";
 import { listManagers, listProjectCards, listBaselineChoices } from "@/lib/projects";
@@ -37,10 +38,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
   if (scope.active === null) {
     return (
       <PageShell title="项目">
-        <p>
-          这个账号还不属于任何工作区，先请平台管理员把账号加入工作区。当前登录：
-          {scope.account.displayName}
-        </p>
+        <CreateFirstWorkspace />
       </PageShell>
     );
   }
